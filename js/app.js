@@ -235,17 +235,6 @@
       <div class="row-between foot"><small>${e.image ? `${icon("i-image", "tiny")} ` : ""}${checkLine(e)}</small>${peers ? `<small>${peers}</small>` : ""}</div></a>`;
   }
 
-  // Ghi nhanh một dòng (ví dụ ngay trên lớp), bổ sung chi tiết sau.
-  function quickForm() {
-    if (!state.subjects.length) return "";
-    const last = state.entries[0] ? state.entries[0].subject : state.subjects[0].id;
-    return `<form class="card pad quick" data-form="quick">
-      <div class="quick-head"><b>Ghi nhanh</b><small>Chỉ cần một dòng, bổ sung ghi chú hoặc ảnh sau.</small></div>
-      <div class="quick-row"><label class="sr-only" for="quick-subject">Môn</label><select id="quick-subject" name="subject">${state.subjects.map((x) => `<option value="${x.id}" ${x.id === last ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
-      <label class="sr-only" for="quick-title">Chỗ chưa hiểu</label><input id="quick-title" name="title" maxlength="80" required placeholder="Ví dụ: Vì sao cần bước ACK cuối?">
-      <button class="btn primary">Lưu nhanh</button></div></form>`;
-  }
-
   function dueBanner() {
     const due = dueEntries();
     if (!due.length) return "";
@@ -258,7 +247,7 @@
     const action = `<a class="btn primary" href="#/new">${icon("i-plus")}Ghi chỗ chưa hiểu</a>`;
     const title = head("Sổ tay chỗ chưa hiểu", "Chỉ bạn nhìn thấy sổ tay này.", action);
     const hero = `<section class="hero"><div><h2>Không cần hiểu hết,<br>chỉ cần hiểu thêm.</h2><p>Sau mỗi buổi học, ghi lại một chỗ bạn còn băn khoăn.</p></div>${owl()}</section>`;
-    if (!state.entries.length) return `${title}<div class="stack">${quickForm()}${hero}<p class="empty">Sổ tay đang trống. Hãy ghi chỗ chưa hiểu đầu tiên của bạn.</p></div>`;
+    if (!state.entries.length) return `${title}<div class="stack">${hero}<p class="empty">Sổ tay đang trống. Hãy ghi chỗ chưa hiểu đầu tiên của bạn.</p></div>`;
     const stats = `<div class="stats" role="group" aria-label="Lọc theo trạng thái">${Object.keys(STATUS).map((s) => {
       const on = filters.status === s;
       return `<button class="card stat ${on ? "on" : ""}" data-action="filter-status" data-value="${on ? "" : s}" aria-pressed="${on}"><b>${pad(count(s))}</b><span>${STATUS[s].label}</span></button>`;
@@ -266,7 +255,7 @@
     const chips = chipRow([["", "Tất cả"], ...subjectsInUse().map((k) => [k, subj(k)])], "filter-subject", filters.subject);
     const note = filters.status ? `<p class="filter-note">Đang xem: <b>${filters.status === "notdone" ? "Chưa hiểu + Đang tìm hiểu" : STATUS[filters.status].label}</b> · <button class="link" data-action="filter-status" data-value="">Bỏ lọc</button></p>` : "";
     const list = shown.length ? shown.map(entryCard).join("") : `<p class="empty">Không có ghi chú nào khớp bộ lọc.</p>`;
-    return `${title}<div class="stack">${dueBanner()}${quickForm()}${hero}${stats}${legend(STATUS)}${chips}${note}${list}</div>`;
+    return `${title}<div class="stack">${dueBanner()}${hero}${stats}${legend(STATUS)}${chips}${note}${list}</div>`;
   }
 
   function viewNew() {
@@ -354,7 +343,7 @@
       `${others > 0 ? "Bạn không phải người duy nhất thấy chỗ này khó. " : ""}Hỏi ẩn danh, không hiện tên hay mã sinh viên.`,
       `<div class="form-actions">${groupLink}<a class="btn small" href="#/ask/${e.id}">${icon("i-lock", "tiny")}Hỏi ẩn danh</a></div>${related.length ? `<div class="link-list" style="margin-top:14px">${related.map((x) => `<a href="#/q/${x.id}">${qPill(x)}<span>${esc(x.title)}</span><small>${x.answers.length} trả lời</small></a>`).join("")}</div>` : ""}`);
     const addMore = !e.note ? `<form class="form add-more" data-form="addNote" data-id="${e.id}"><label>Bổ sung mô tả<textarea name="text" rows="2" maxlength="300" placeholder="Bạn đang vướng ở bước nào?"></textarea></label><div class="form-actions"><button class="btn small primary">Lưu mô tả</button>${e.image ? "" : `<label class="btn small">${icon("i-image", "tiny")}Thêm ảnh<input type="file" accept="image/*" data-change="entry-image" data-id="${e.id}" hidden></label>`}</div></form>` : "";
-    const note = `<section class="card pad"><h2>Điều mình còn băn khoăn</h2>${e.note ? `<p class="body-text">${esc(e.note)}</p>` : `<p class="hint">Bạn đã ghi nhanh chỗ này. Bổ sung mô tả hoặc ảnh khi rảnh.</p>${addMore}`}${e.image ? `<figure class="photo"><img src="${esc(e.image)}" alt="Ảnh đính kèm của ghi chú ${esc(e.title)}"><figcaption>Ảnh đính kèm${e.session ? ` · ${esc(shortSession(e.session))}` : ""}</figcaption></figure>` : ""}</section>`;
+    const note = `<section class="card pad"><h2>Điều mình còn băn khoăn</h2>${e.note ? `<p class="body-text">${esc(e.note)}</p>` : `<p class="hint">Chưa có mô tả. Bổ sung mô tả hoặc ảnh khi rảnh.</p>${addMore}`}${e.image ? `<figure class="photo"><img src="${esc(e.image)}" alt="Ảnh đính kèm của ghi chú ${esc(e.title)}"><figcaption>Ảnh đính kèm${e.session ? ` · ${esc(shortSession(e.session))}` : ""}</figcaption></figure>` : ""}</section>`;
     return `${review ? back("#/review", "Ôn tập") : back("#/", "Sổ tay")}
       <header class="detail-head"><h1>${review ? "Kiểm tra lại: " : ""}${esc(e.title)}</h1><p>${subj(e.subject)}${e.session ? ` · ${esc(e.session)}` : ""}</p><div class="head-pills">${statusPill(e.status)}${statusHint(e.status)}</div></header>
       ${split(note + ask, review ? checkBlock(e, true) : notesBlock(e))}`;
@@ -432,7 +421,7 @@
     const list = state.questions.filter((x) => !boardSubject || x.subject === boardSubject).sort((a, b) => b.at.localeCompare(a.at));
     const chips = chipRow([["", "Tất cả"], ...subjects.map((k) => [k, subj(k)])], "board-subject", boardSubject);
     const main = list.map(questionCard).join("") || `<p class="empty">Chưa có câu hỏi trong môn này. Bạn có thể là người hỏi đầu tiên.</p>`;
-    return `${head("Hỏi đáp", "Hỏi ẩn danh, trả lời ẩn danh. Người hỏi đánh dấu câu trả lời giúp mình hiểu.", `<a class="btn primary" href="#/ask">${icon("i-plus")}Đặt câu hỏi</a>`)}${chips}${legend(Q_STATUS)}${split(main, groupList())}`;
+    return `${head("Hỏi đáp", "Hỏi ẩn danh, trả lời ẩn danh. Bấm “Hữu ích” cho câu trả lời giúp bạn hiểu.", `<a class="btn primary" href="#/ask">${icon("i-plus")}Đặt câu hỏi</a>`)}${chips}${legend(Q_STATUS)}${split(main, groupList())}`;
   }
 
   function viewQuestion(id) {
@@ -446,9 +435,7 @@
       const votes = (a.votes || 0) + (a.voted ? 1 : 0);
       const vote = a.mine ? (votes ? `<small>${votes} lượt hữu ích</small>` : "")
         : `<button class="btn small vote ${a.voted ? "is-on" : ""}" data-action="vote" data-id="${x.id}" data-value="${a.id}" aria-pressed="${!!a.voted}">▲ Hữu ích · ${votes}</button>`;
-      const helpful = x.mine
-        ? `<button class="btn small ${a.helpful ? "is-on" : ""}" data-action="helpful" data-id="${x.id}" data-value="${a.id}" aria-pressed="${a.helpful}">${a.helpful ? "✓ Đã giúp mình hiểu" : "Câu này giúp mình hiểu"}</button>`
-        : a.helpful ? `<span class="tag ok">✓ Người hỏi xác nhận đã giúp hiểu</span>` : "";
+      const helpful = a.helpful && !x.mine ? `<span class="tag ok">✓ Người hỏi xác nhận đã giúp hiểu</span>` : "";
       const source = a.source ? `<p class="source"><b>Nguồn / ví dụ:</b> ${esc(a.source)}</p>` : "";
       return `<li class="answer post-comment"><small class="who"><b>${a.mine ? "Bạn" : esc(a.who)}</b>${a.mine ? "" : trustBadge(a.who)}<span class="anon">· Ẩn danh</span></small><p>${esc(answerText)}</p>${source}<div class="answer-actions">${vote}${helpful}</div></li>`;
     }).join("");
@@ -475,7 +462,6 @@
       </article>
       <section class="card pad post-discussion" aria-labelledby="post-comments">
         <h2 id="post-comments">Bình luận${x.answers.length ? ` (${x.answers.length})` : ""}</h2>
-        ${x.answers.length > 1 ? `<p class="hint">Xếp theo: người hỏi xác nhận → nhiều lượt hữu ích. ${verified()} = người trả lời uy tín (nhiều câu trả lời được đánh giá hữu ích), tên vẫn ẩn danh.</p>` : ""}
         ${answers ? `<ul class="post-comments" role="list">${answers}</ul>` : `<p class="empty small">Chưa có bình luận.</p>`}
         <form class="form post-composer" data-form="answer" data-id="${x.id}">
           <label>${x.mine ? "Hỏi thêm hoặc bổ sung" : "Bình luận ẩn danh"}<textarea name="text" rows="2" maxlength="400" required placeholder="${x.mine ? "Bạn muốn bổ sung điều gì?" : "Chia sẻ lời giải thích của bạn…"}"></textarea></label>
@@ -796,17 +782,6 @@
   });
 
   const handlers = {
-    quick(data) {
-      const subject = data.get("subject");
-      const typed = data.get("title").trim();
-      const topic = matchTopic(subject, typed);
-      const existing = topic && state.entries.find((e) => e.topicId === topic.id);
-      if (existing) { toast("Chỗ này đã có trong sổ tay của bạn."); location.hash = `#/entry/${existing.id}`; return; }
-      state.entries.unshift(newEntry(subject, "", topic ? topic.name : typed, "", topic));
-      save();
-      render(false);
-      toast("Đã lưu nhanh. Bổ sung mô tả hoặc ảnh sau nhé.");
-    },
     addNote(data, id) {
       const e = entryById(id);
       const text = (data.get("text") || "").trim();
